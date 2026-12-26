@@ -48,6 +48,9 @@ public class MonitorWindow : Window
         header.Children.Add(new TextBlock { Text = "Zabbix Monitor", FontSize = 26 });
         header.Children.Add(status);
         header.Children.Add(refresh);
+        var settings = new Button { Content = "Settings" };
+        settings.Click += async (_, _) => await new SettingsWindow().ShowDialog(this);
+        header.Children.Add(settings);
         DockPanel.SetDock(header, Dock.Top);
         panel.Children.Add(header);
         panel.Children.Add(new ScrollViewer { Content = rows });

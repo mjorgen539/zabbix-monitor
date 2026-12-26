@@ -3,7 +3,7 @@
 
 <div align="center">
 
-[![C#](https://img.shields.io/badge/C%23-.NET%208.0-purple?logo=dotnet)](https://dotnet.microsoft.com/)
+[![C#](https://img.shields.io/badge/C%23-.NET%2010.0-purple?logo=dotnet)](https://dotnet.microsoft.com/)
 [![Zabbix](https://img.shields.io/badge/Zabbix-7.4+-green?logo=zabbix)](https://www.zabbix.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -21,6 +21,7 @@ A lightweight and powerful service to monitor Zabbix problems, notify the IT tea
 - [Prerequisites](#-prerequisites)
 - [Installation](#-installation)
 - [Configuration](#-configuration)
+- [Graphical Interface](#-graphical-interface)
 - [Usage](#-usage)
 - [Logging System](#-logging-system)
 - [Project Structure](#-project-structure)
@@ -54,6 +55,14 @@ A lightweight and powerful service to monitor Zabbix problems, notify the IT tea
 - 📤 Aggregated SMS (multiple hosts in a single message)
 - 🎨 Smart color coding based on severity level
 - 🆕 **Auto-creation of `appsettings.json` on first run**
+
+### 🖥️ Cross-platform GUI
+
+- Avalonia desktop interface for Windows and Linux.
+- View active alarms with severity colors and per-alarm SMS controls.
+- Enable or disable SMS for individual HIGH and DISASTER triggers without stopping monitoring.
+- Edit Zabbix, SMS and monitoring settings in the graphical Settings window.
+- Per-trigger SMS preferences persist in `alarm-preferences.json`.
 
 ### 📊 Advanced Logging System
 
@@ -94,7 +103,7 @@ graph TD
 
 ### Required Software
 
-- **.NET 8.0 SDK** or higher
+- **.NET 10.0 SDK** or higher
   - Download: https://dotnet.microsoft.com/download
 - **Access to Zabbix API**
   - Version 7.0 or higher (tested with 7.4)
@@ -112,7 +121,7 @@ graph TD
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/mahmoudmn31/zabbix-monitor.git
+git clone https://github.com/mjorgen539/zabbix-monitor.git
 cd zabbix-monitor
 ```
 
@@ -271,6 +280,42 @@ You can also create the file manually:
 
 ---
 
+## 🖥️ Graphical Interface
+
+### Build and run
+
+From the repository root with the .NET 10 SDK installed:
+
+```bash
+dotnet restore Gui/ZabbixMonitor.Gui.csproj
+dotnet run --project Gui/ZabbixMonitor.Gui.csproj
+```
+
+Alternatively, download the `ZabbixMonitor-GUI-win-x64` or `ZabbixMonitor-GUI-linux-x64` artifact from the **Build cross-platform GUI** GitHub Actions workflow. Extract it and run the GUI executable from the directory containing `appsettings.json`. On Linux the executable may need execute permission.
+
+### Settings and files
+
+- Click **Settings** to view and edit the Zabbix, SMS and Monitoring sections. The editor reads and saves `appsettings.json` in the current working directory. Unknown JSON settings are retained.
+- Password and API key fields are masked in the editor. The settings file still contains the configured values; keep it private.
+- **Save settings** writes the file. Restart the monitor to apply changes.
+- If the file does not exist, the Settings window can create it. The GUI may show a startup error until settings are saved; restart afterward.
+- `alarm-preferences.json` stores per-trigger SMS choices separately. Keep it alongside `appsettings.json` when moving the installation.
+- Back up both files before replacing a build; do not overwrite existing settings with files from a new build.
+
+### Alarm display
+
+| Severity | GUI color | SMS |
+| --- | --- | --- |
+| WARNING (2) | Yellow | No |
+| HIGH (4) | Orange | Per-trigger toggle |
+| DISASTER (5) | Red | Per-trigger toggle |
+| Level 1 | Blue | No |
+| Level 0 | Gray | No |
+
+The current monitoring query requests severities 2, 4 and 5. The GUI starts monitoring automatically after loading valid settings and may send real SMS. Do not run the console and GUI monitors simultaneously unless duplicate notifications are acceptable. **Refresh now** requests an immediate monitoring cycle.
+
+---
+
 ## 📖 Usage
 
 ### Normal Execution
@@ -394,6 +439,10 @@ sort logs/high.log
 
 ```
 zabbix-monitor/
+├── Gui/                          # Avalonia desktop GUI and settings editor
+├── AlarmPreferences.cs           # Persistent per-trigger SMS preferences
+├── alarm-preferences.json        # Runtime preferences (generated locally)
+├── .github/workflows/build-gui.yml # Windows/Linux GUI build
 ├── Program.cs                    # Main entry point and logic
 ├── SMSHelper.cs                  # SMS sending class
 ├── Logger.cs                     # Logging system
@@ -407,7 +456,7 @@ zabbix-monitor/
 │   ├── high.log
 │   └── disaster.log
 └── bin/
-    └── Release/net8.0/           # Compiled binaries
+    └── Release/net10.0/           # Compiled binaries
 ```
 
 ### File Descriptions
@@ -606,7 +655,7 @@ dotnet --version
 
 ### ⚠️ Important Notes
 
-1. **Never** commit `appsettings.json` to Git
+1. **Never** commit `appsettings.json` or `alarm-preferences.json` to Git
 2. **Never** commit log files to Git
 3. Use `.gitignore`:
 
@@ -680,13 +729,3 @@ For bug reports or feature requests, use [Issues](https://github.com/yourusernam
 - **Zabbix** team for the excellent monitoring platform
 - **SMS.ir** for the SMS API
 - **.NET** community for powerful tools
-
----
-
-<div align="center">
-
-**Built with ❤️ by IT Team**
-
-[⭐ Star this repo if you found it useful](https://github.com/mahmoudmn31/zabbix-monitor)
-
-</div>

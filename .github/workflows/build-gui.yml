@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/cross-platform-gui
+      - feature/gui-settings
   workflow_dispatch:
 
 permissions:
